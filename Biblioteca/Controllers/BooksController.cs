@@ -43,6 +43,7 @@ public class BooksController : Controller
             return NotFound();
         }
 
+
         var book = await _context.Book
             .FirstOrDefaultAsync(m => m.ID == id);
         if (book == null)
