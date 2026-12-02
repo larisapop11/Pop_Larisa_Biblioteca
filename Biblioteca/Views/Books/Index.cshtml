@@ -1,4 +1,4 @@
-@model Biblioteca.Models.PaginatedList<Biblioteca.Models.BookListItem>
+@model PaginatedList<BookListItem>
 
 @{
     ViewData["Title"] = "Catalog";
@@ -15,26 +15,42 @@
     <input type="hidden" name="sortOrder"
            value="@ViewData["CurrentSort"]" />
 
-    Caută după titlu:
+    <label>Titlu:</label>
 
-    <input type="text"
-           name="searchString"
+    <input type="text" name="searchString"
            value="@ViewData["CurrentFilter"]" />
 
-    <button type="submit" class="btn btn-primary btn-sm">
-        Caută
+    <label>Preț minim:</label>
+
+    <input type="number" name="minPrice"
+           min="0" step="any"
+           value="@ViewData["MinPrice"]" />
+
+    <label>Preț maxim:</label>
+
+    <input type="number" name="maxPrice"
+           min="0" step="any"
+           value="@ViewData["MaxPrice"]" />
+
+    <button type="submit"
+            class="btn btn-primary btn-sm">
+        Filtrează
     </button>
 
-    <a asp-action="Index">Toată lista</a>
+    <a asp-action="Index">Resetează</a>
+
 </form>
 
 <table class="table">
+
     <thead>
         <tr>
             <th>
                 <a asp-action="Index"
                    asp-route-sortOrder="@ViewData["TitleSortParm"]"
-                   asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-minPrice="@ViewData["MinPrice"]"
+                   asp-route-maxPrice="@ViewData["MaxPrice"]">
                     Titlu
                 </a>
             </th>
@@ -42,16 +58,21 @@
             <th>
                 <a asp-action="Index"
                    asp-route-sortOrder="@ViewData["AuthorSortParm"]"
-                   asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-minPrice="@ViewData["MinPrice"]"
+                   asp-route-maxPrice="@ViewData["MaxPrice"]">
                     Autor
                 </a>
             </th>
+
             <th>Gen</th>
 
             <th>
                 <a asp-action="Index"
                    asp-route-sortOrder="@ViewData["PriceSortParm"]"
-                   asp-route-currentFilter="@ViewData["CurrentFilter"]">
+                   asp-route-currentFilter="@ViewData["CurrentFilter"]"
+                   asp-route-minPrice="@ViewData["MinPrice"]"
+                   asp-route-maxPrice="@ViewData["MaxPrice"]">
                     Preț
                 </a>
             </th>
@@ -84,20 +105,23 @@
             </tr>
         }
     </tbody>
+
 </table>
 
 @{
-    var prevDisabled = Model.HasPreviousPage
-        ? "" : "disabled";
+    var prevDisabled =
+        Model.HasPreviousPage ? "" : "disabled";
 
-    var nextDisabled = Model.HasNextPage
-        ? "" : "disabled";
+    var nextDisabled =
+        Model.HasNextPage ? "" : "disabled";
 }
 
 <a asp-action="Index"
    asp-route-sortOrder="@ViewData["CurrentSort"]"
    asp-route-pageNumber="@(Model.PageIndex - 1)"
    asp-route-currentFilter="@ViewData["CurrentFilter"]"
+   asp-route-minPrice="@ViewData["MinPrice"]"
+   asp-route-maxPrice="@ViewData["MaxPrice"]"
    class="btn btn-outline-primary @prevDisabled">
     Înapoi
 </a>
@@ -106,6 +130,8 @@
    asp-route-sortOrder="@ViewData["CurrentSort"]"
    asp-route-pageNumber="@(Model.PageIndex + 1)"
    asp-route-currentFilter="@ViewData["CurrentFilter"]"
+   asp-route-minPrice="@ViewData["MinPrice"]"
+   asp-route-maxPrice="@ViewData["MaxPrice"]"
    class="btn btn-outline-primary @nextDisabled">
     Înainte
 </a>

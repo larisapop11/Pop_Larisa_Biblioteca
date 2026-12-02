@@ -20,10 +20,12 @@ public class BooksController : Controller
 
     // GET: Books
     public async Task<IActionResult> Index(
-     string? sortOrder,
-     string? currentFilter,
-     string? searchString,
-     int? pageNumber)
+    string? sortOrder,
+    string? currentFilter,
+    string? searchString,
+    int? pageNumber,
+    decimal? minPrice,
+    decimal? maxPrice)
     {
         ViewData["CurrentSort"] = sortOrder;
 
@@ -35,6 +37,9 @@ public class BooksController : Controller
 
         ViewData["AuthorSortParm"] =
             sortOrder == "author" ? "author_desc" : "author";
+
+        ViewData["MinPrice"] = minPrice;
+        ViewData["MaxPrice"] = maxPrice;
 
         if (searchString != null)
             pageNumber = 1;
@@ -51,7 +56,18 @@ public class BooksController : Controller
                 b.Title.Contains(searchString));
         }
 
-        books = sortOrder switch
+        if (minPrice.HasValue)
+        {
+            books = books.Where(b =>
+                b.Price >= minPrice.Value);
+        }
+
+        if (maxPrice.HasValue)
+        {
+            books = books.Where(b =>
+                b.Price <= maxPrice.Value);
+        }
+        var sortedBooks = sortOrder switch
         {
             "title" => books.OrderBy(b => b.Title),
 
@@ -73,16 +89,16 @@ public class BooksController : Controller
 
             _ => books.OrderByDescending(b => b.Price)
         };
-
-        var rows = books.Select(b => new BookListItem(
-            b.ID,
-            b.Title,
-            b.Author != null
-                ? b.Author.FirstName + " " + b.Author.LastName
-                : "",
-            b.Genre != null ? b.Genre.Name : "",
-            b.Price,
-            b.Orders.Count));
+        var rows = sortedBooks.ThenBy(b => b.ID)
+        .Select(b => new BookListItem(
+                b.ID,
+                b.Title,
+                b.Author != null
+                    ? b.Author.FirstName + " " + b.Author.LastName
+                    : "",
+                b.Genre != null ? b.Genre.Name : "",
+                b.Price,
+                b.Orders.Count));
 
         const int pageSize = 8;
 
